@@ -27,7 +27,7 @@
   - Login Page 1 (Weak): `[http://192.168.50.10/login1.php](http://192.168.50.10/login1.php)`
   - Login Page 2 (Moderate): `[http://192.168.50.10/login2.php](http://192.168.50.10/login2.php)`
   - Login Page 3 (Strong): `[http://192.168.50.10/login3.php](http://192.168.50.10/login3.php)`
-  - Shared Login Success Page: `[http://192.168.50.10/](http://192.168.50.10/)<!-- TODO: รอคนที่ 3 ยืนยันชื่อไฟล์หน้า Shared Success เช่น success.php -->`
+  - Shared Login Success Page: `[http://192.168.50.10/success.php](http://192.168.50.10/success.php)`
 
 ## 1.2 ตารางเปรียบเทียบอัลกอริทึมของหน้า Login ทั้ง 3 หน้า
 
@@ -45,17 +45,36 @@
 
 | Test ID | หน้าเว็บที่ทดสอบ | กรณีทดสอบ (Valid / Invalid) | Username / Password ที่ใช้ | Redirect ไปหน้า Shared Success หรือไม่ | บันทึกลง Log หรือไม่ | ผลลัพธ์ (Pass/Fail) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| N-01 | Login Page 1 | Valid Credentials | `user1` / `1234` (<!-- TODO: ยืนยันกับคนที่ 3/4 -->) | <!-- TODO: รอคนที่ 3/4 --> | Yes | <!-- TODO: รอคนที่ 3/4 --> |
-| N-02 | Login Page 1 | Invalid Password | `user1` / `<!-- TODO: รอคนที่ 3/4 -->` | No | Yes | <!-- TODO: รอคนที่ 3/4 --> |
-| N-03 | Login Page 2 | Valid Credentials | `user2` / `1234` (<!-- TODO: ยืนยันกับคนที่ 3/4 -->) | <!-- TODO: รอคนที่ 3/4 --> | Yes | <!-- TODO: รอคนที่ 3/4 --> |
-| N-04 | Login Page 2 | Invalid Password | `user2` / `<!-- TODO: รอคนที่ 3/4 -->` | No | Yes | <!-- TODO: รอคนที่ 3/4 --> |
-| N-05 | Login Page 3 | Valid Credentials | `user3` / `1234` (<!-- TODO: ยืนยันกับคนที่ 3/4 -->) | <!-- TODO: รอคนที่ 3/4 --> | Yes | <!-- TODO: รอคนที่ 3/4 --> |
-| N-06 | Login Page 3 | Invalid Password | `user3` / `<!-- TODO: รอคนที่ 3/4 -->` | No | Yes | <!-- TODO: รอคนที่ 3/4 --> |
+| N-01 | Login Page 1 | Valid Credentials | `user1` / `1234`  | Yes (success.php) | Yes | Pass |
+| N-02 | Login Page 1 | Invalid Password | `user1` / `wrongpass (รหัสผิด)` | No | Yes | Pass |
+| N-03 | Login Page 2 | Valid Credentials | `user2` / `1234` | Yes (success.php) | Yes | Pass |
+| N-04 | Login Page 2 | Invalid Password | `user2` / `wrongpass (รหัสผิด)` | No | Yes | Pass |
+| N-05 | Login Page 3 | Valid Credentials | `user3` / `1234` | Yes (success.php) | Yes | Pass |
+| N-06 | Login Page 3 | Invalid Password | `user3` / `wrongpass (รหัสผิด)` | No | Yes | Pass |
 
 ## 2.2 หลักฐาน Log จากการทดสอบ Normal Login
 
-<!-- TODO: รอคนที่ 3 ส่งข้อความคัดตอนจากไฟล์ C:\inetpub\logs\LogFiles\W3SVC1\u_ex261203.log และ C:\inetpub\wwwroot\auth_app.log ที่แสดง Timestamp, IP ต้นทาง, หน้า Login/URL, Username, สถานะ SUCCESS/FAILED และสาเหตุความผิดพลาด -->
+**1. หลักฐานจาก Application Authentication Log (`C:\inetpub\wwwroot\auth_app.log`)**
+บันทึกเหตุการณ์ครบทั้ง 6 ฟิลด์ (Timestamp, Source IP, Target Page, Username, Status, Reason) จำนวน 11 รายการ ดังนี้:
 
+
+[2026-12-03 16:39:49] | IP: 127.0.0.1 | PAGE: /login1.php | USER: user1 | STATUS: SUCCESS | REASON: LAB_DB_CHECK
+[2026-12-03 16:41:03] | IP: 127.0.0.1 | PAGE: /login1.php | USER: user1 | STATUS: SUCCESS | REASON: Valid credentials (MD5)
+[2026-12-03 16:41:03] | IP: 127.0.0.1 | PAGE: /login1.php | USER: user1 | STATUS: FAILED | REASON: Invalid username or password
+[2026-12-03 16:41:03] | IP: 127.0.0.1 | PAGE: /login2.php | USER: user1 | STATUS: SUCCESS | REASON: Valid credentials (SHA-256)
+[2026-12-03 16:41:03] | IP: 127.0.0.1 | PAGE: /login2.php | USER: user1 | STATUS: FAILED | REASON: Invalid username or password
+[2026-12-03 16:41:03] | IP: 127.0.0.1 | PAGE: /login3.php | USER: user1 | STATUS: SUCCESS | REASON: Valid credentials (Bcrypt)
+[2026-12-03 16:41:03] | IP: 127.0.0.1 | PAGE: /login3.php | USER: user1 | STATUS: FAILED | REASON: Invalid password (1/5)
+[2026-12-03 16:43:39] | IP: 127.0.0.1 | PAGE: /login2.php | USER: user2 | STATUS: SUCCESS | REASON: Valid credentials (SHA-256)
+[2026-12-03 16:43:39] | IP: 127.0.0.1 | PAGE: /login2.php | USER: user2 | STATUS: FAILED | REASON: Invalid username or password
+[2026-12-03 16:43:39] | IP: 127.0.0.1 | PAGE: /login3.php | USER: user3 | STATUS: SUCCESS | REASON: Valid credentials (Bcrypt)
+[2026-12-03 16:43:39] | IP: 127.0.0.1 | PAGE: /login3.php | USER: user3 | STATUS: FAILED | REASON: Invalid password (1/5)
+
+#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status sc-bytes cs-bytes time-taken
+2026-12-03 09:26:23 ::1 GET /login1.php - 80 - ::1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36 - 500 0 5 5832 700 1113
+2026-12-03 09:42:16 ::1 GET /login1.php - 80 - ::1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36 - 500 0 5 5832 726 2
+
+คำอธิบายสถานะ 500 0 5: รหัส 500 (HTTP Internal Server Error) ร่วมกับ Win32 Status 5 (Access is denied) เกิดขึ้นจำนวน 11 ครั้งในช่วงก่อนปรับสิทธิ์ NTFS Permission ของโฟลเดอร์ C:\inetpub\wwwroot ให้กับบัญชี IIS_IUSRS / IUSR ซึ่งเมื่อกำหนดสิทธิ์อ่าน/เขียนไฟล์เรียบร้อยแล้ว ระบบจึงสามารถประมวลผล PHP และบันทึก Log ลง auth_app.log ได้สำเร็จ
 ---
 
 # [SECTION_3_PASSWORD_ATTACK_TEST]
